@@ -1,0 +1,38 @@
+http:
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:8081
+  routers:
+    ready: {rule: "Path(`/ready`)", service: app, entryPoints: [web]}
+    meta: {rule: "Path(`/meta`)", service: app, entryPoints: [web], middlewares: [meta]}
+    file: {rule: "Path(`/file`)", service: app, entryPoints: [web], middlewares: [file]}
+    store: {rule: "Path(`/store`)", service: app, entryPoints: [web], middlewares: [store]}
+    report: {rule: "Path(`/report`)", service: app, entryPoints: [web], middlewares: [report]}
+    broken: {rule: "Path(`/broken`)", service: app, entryPoints: [web], middlewares: [broken]}
+  middlewares:
+    meta:
+      plugin:
+        webhook:
+          secrets: [0123456789abcdef0123456789abcdef]
+          verifyToken: a-token-you-choose
+          maxBodyBytes: 4096
+    file:
+      plugin:
+        webhook:
+          secretFiles: [/test/key.txt]
+    store:
+      plugin:
+        webhook:
+          provider: arabybot
+          secrets: [0123456789abcdef0123456789abcdef]
+    report:
+      plugin:
+        webhook:
+          secrets: [0123456789abcdef0123456789abcdef]
+          reportOnly: true
+    broken:
+      plugin:
+        webhook:
+          verifyToken: a-token-you-choose

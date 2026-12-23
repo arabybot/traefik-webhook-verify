@@ -1,0 +1,10 @@
+entryPoints:
+  web:
+    address: ":8000"
+providers:
+  file:
+    filename: /test/routes.yml
+experimental:
+  localPlugins:
+    webhook:
+      moduleName: github.com/arabybot/traefik-webhook-verify

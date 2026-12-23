@@ -1,0 +1,30 @@
+name: Tests
+on:
+  push:
+  pull_request:
+  schedule: [{cron: "41 4 * * 1"}]
+permissions: {contents: read}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod, cache: false}
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
+  traefik:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {version: ["v3.8", "v2.11"]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run -d --network host traefik/whoami --port 8081
+      - run: >
+          docker run -d --name traefik --network host
+          -v "$PWD/test:/test:ro"
+          -v "$PWD:/plugins-local/src/github.com/${{ github.repository }}:ro"
+          traefik:${{ matrix.version }} --configFile=/test/traefik.yml
+      - run: python3 test/run.py
+      - if: always()
+        run: docker logs --tail 40 traefik

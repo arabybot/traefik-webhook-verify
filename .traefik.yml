@@ -1,0 +1,10 @@
+displayName: Webhook Verify (WhatsApp, Meta)
+type: middleware
+import: github.com/arabybot/traefik-webhook-verify
+summary: Checks the signature of WhatsApp, Messenger and Instagram webhooks before they reach your app, and answers Meta's verification request.
+iconPath: .assets/icon.png
+testData:
+  Provider: meta
+  Secrets:
+    - 0123456789abcdef0123456789abcdef
+  VerifyToken: a-token-you-choose
